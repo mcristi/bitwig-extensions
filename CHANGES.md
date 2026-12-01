@@ -95,7 +95,7 @@ Same in both modes:
 ## Allen & Heath Xone:K3 (not upstream's script)
 A new extension by mcristi (not Bitwig's own Xone:K3 script) that controls one FX Chain. It is detected on
 the same ports as Bitwig's script: choose `bitwig-extensions-by-meli` in the drop-down of the Xone:K3 controller.
-The unit runs its factory map (MIDI channel 15, latching layers off).
+The unit runs its factory map (MIDI channel 15, latching layers off). `LAYER` is not used and its LED stays off.
 
 - Pin `K3 FX Track` and `K3 FX Device` on the Chain in the controller's panel
 - The controls follow the Chain's remote control pages by page name, which must match exactly (upper and

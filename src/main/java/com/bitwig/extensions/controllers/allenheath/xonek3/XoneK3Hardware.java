@@ -35,6 +35,9 @@ public final class XoneK3Hardware
     // the SHIFT button, bottom right
     private static final int SHIFT_NOTE = 0x0F;
     private static final int SHIFT_LED = 0x1D;
+    // the LAYER button, bottom left; not used, but the unit lights it on its own unless its LED is set
+    private static final int LAYER_NOTE = 0x0C;
+    private static final int LAYER_LED = 0x1C;
     private static final int LED_COUNT = 34;
 
     private static final String LATCHING_LAYERS_OFF = "F0 00 00 1A 50 15 00 0D 00 F7";
@@ -91,6 +94,8 @@ public final class XoneK3Hardware
         }
         shiftButton = createButton("SHIFT", SHIFT_NOTE);
         shiftLight = createLight("SHIFT LED", SHIFT_LED, shiftButton);
+        // LAYER has no function; its light is only there so Bitwig keeps its LED off
+        createLight("LAYER LED", LAYER_LED, createButton("LAYER", LAYER_NOTE)).state().setValueSupplier(() -> XoneColor.OFF);
     }
 
     public void setShiftLight(final Supplier<XoneColor> color)

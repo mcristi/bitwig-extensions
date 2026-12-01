@@ -36,7 +36,7 @@ import com.bitwig.extension.controller.api.Transport;
  * <li>"mix": controls 1-4 on faders 1-4 (the Mix knobs of the Chain, Shaperbox, Pitch Grain and
  * Guitar Rig)</li>
  * </ul>
- * LAYER is kept free, SHIFT moves the first row of knobs to "eq shift".
+ * LAYER is kept free and its LED off, SHIFT moves the first row of knobs to "eq shift".
  * The last matrix row holds: restore automation, unmute all drum pads, FX on/off ("global") and fill (while held).
  * Page names must match exactly, upper and lower case too. A page that is missing leaves its controls
  * without function.
