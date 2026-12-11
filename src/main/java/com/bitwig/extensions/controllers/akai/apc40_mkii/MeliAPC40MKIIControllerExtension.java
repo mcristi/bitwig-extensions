@@ -32,13 +32,14 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
    // Mapping mode of USER + track select, see toggleRemoteLearn: the project remote control (= top
    // knob) that is being mapped (-1 = the mode is off) and whether it already waits for a parameter
    // (it does not yet while a new page is being created for it)
-   private static final int MAPPING_ATTEMPTS = 10;
-   private static final long MAPPING_RETRY_MS = 400;
+   private static final long MAPPING_CHECK_MS = 400;
    private static final long LEARN_FLASH_MS = 400;
    private int mLearnKnob = -1;
    private boolean mLearnWaiting = false;
    private int mLearnId = 0;
    private final boolean[] mDeviceRemoteTouched = new boolean[8];
+   // USER + a scene button without a page: a new page is being created, see onMissingProjectRemotePageSelected
+   private boolean mIsCreatingPage = false;
 
    protected MeliAPC40MKIIControllerExtension(
       final ControllerExtensionDefinition controllerExtensionDefinition,
@@ -389,15 +390,14 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
       }
 
       host.showPopupNotification("Mapping project remote " + (knob + 1) + ": touch a parameter");
-      awaitParameter(id, knob, MAPPING_ATTEMPTS);
+      awaitParameter(id, knob);
    }
 
    /**
     * Waits for the page that was just created to show up, switches the knobs to it and starts
     * mapping the control there.
     *
-    * @param pagesBefore the names of the pages before the new one was created. The new page is not
-    *                    necessarily the last, so it is found as the first place where the names differ.
+    * @param pagesBefore the names of the pages before the new one was created, see findNewPage
     * @param attempts    how many more times to look, 100 ms apart
     */
    private void mapOnNewPage(final int id, final int knob, final String[] pagesBefore, final int attempts)
@@ -405,21 +405,14 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
       host.scheduleTask(() -> {
          if (id != mLearnId)
             return;
-         final String[] pages = mProjectRemoteControls.pageNames().get();
-         if (pages.length > pagesBefore.length)
+         final int newPage = findNewPage(pagesBefore);
+         if (newPage != -1)
          {
-            int newPage = 0;
-            while (newPage < pagesBefore.length && pages[newPage].equals(pagesBefore[newPage]))
-               newPage++;
+            // Since Bitwig 6.2 a control that is set right after its page was selected is the one
+            // of the new page, so the mapping can start at once
             mProjectRemoteControls.selectedPageIndex().set(newPage);
-            // and a moment for the controls to be those of the new page
-            host.scheduleTask(() -> {
-               if (id == mLearnId)
-               {
-                  host.showPopupNotification("Mapping project remote " + (knob + 1) + ": touch a parameter");
-                  awaitParameter(id, knob, MAPPING_ATTEMPTS);
-               }
-            }, 200);
+            host.showPopupNotification("Mapping project remote " + (knob + 1) + ": touch a parameter");
+            awaitParameter(id, knob);
          }
          else if (attempts > 0)
          {
@@ -434,13 +427,64 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
    }
 
    /**
-    * Puts the control into Bitwig's mapping mode, where it waits for a parameter to be touched.
-    * Bitwig does not always take this at once, for instance right after the page was switched, so
-    * it is checked and asked again until the control really is waiting.
-    *
-    * @param attempts how many more times to ask, MAPPING_RETRY_MS apart
+    * The index of the page of project remote controls that was created since the names in
+    * pagesBefore were read, or -1 if there is none yet. The new page is not necessarily the last, so
+    * it is found as the first place where the names differ.
     */
-   private void awaitParameter(final int id, final int knob, final int attempts)
+   private int findNewPage(final String[] pagesBefore)
+   {
+      final String[] pages = mProjectRemoteControls.pageNames().get();
+      if (pages.length <= pagesBefore.length)
+         return -1;
+      int newPage = 0;
+      while (newPage < pagesBefore.length && pages[newPage].equals(pagesBefore[newPage]))
+         newPage++;
+      return newPage;
+   }
+
+   /**
+    * USER + a scene button beyond the last page of project remote controls: one new page is created
+    * and the knobs switch to it.
+    */
+   @Override
+   protected void onMissingProjectRemotePageSelected(final int pageIndex)
+   {
+      if (mIsCreatingPage)
+         return;
+      mIsCreatingPage = true;
+      final String[] pagesBefore = mProjectRemoteControls.pageNames().get();
+      mProjectRemoteControls.createPresetPage();
+      selectNewPage(pagesBefore, 20);
+   }
+
+   /** Waits for the page that was just created to show up and switches the knobs to it. */
+   private void selectNewPage(final String[] pagesBefore, final int attempts)
+   {
+      host.scheduleTask(() -> {
+         final int newPage = findNewPage(pagesBefore);
+         if (newPage != -1)
+         {
+            mIsCreatingPage = false;
+            mProjectRemoteControls.selectedPageIndex().set(newPage);
+            host.showPopupNotification("Project remotes: new page " + (newPage + 1));
+         }
+         else if (attempts > 0)
+         {
+            selectNewPage(pagesBefore, attempts - 1);
+         }
+         else
+         {
+            mIsCreatingPage = false;
+            host.showPopupNotification("Project remotes: no new page");
+         }
+      }, 100);
+   }
+
+   /**
+    * Puts the control into Bitwig's mapping mode, where it waits for a parameter to be touched, and
+    * checks a moment later that Bitwig really is waiting.
+    */
+   private void awaitParameter(final int id, final int knob)
    {
       if (id != mLearnId)
          return;
@@ -451,17 +495,10 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
          // still this mapping, not mapped in the meantime, and Bitwig is not waiting
          if (id == mLearnId && !control.exists().get() && !control.isBeingMapped().get())
          {
-            if (attempts > 0)
-            {
-               awaitParameter(id, knob, attempts - 1);
-            }
-            else
-            {
-               cancelRemoteLearn();
-               host.showPopupNotification("Mapping: could not start");
-            }
+            cancelRemoteLearn();
+            host.showPopupNotification("Mapping: could not start");
          }
-      }, MAPPING_RETRY_MS);
+      }, MAPPING_CHECK_MS);
    }
 
    private void setLearnWaiting(final boolean waiting)

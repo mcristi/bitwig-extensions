@@ -31,6 +31,12 @@ public class BasicDoubleValue implements SettableDoubleValue {
         return true;
     }
     
+    /**
+     * Still has to be implemented: the API declares it abstract.
+     *
+     * @deprecated in the API, subscribe/unsubscribe is counter based.
+     */
+    @Deprecated
     @Override
     public void setIsSubscribed(final boolean b) {
     }

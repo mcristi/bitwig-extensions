@@ -26,6 +26,7 @@ PAN / SEND / USER act only while held (double press no longer latches them).
 
 #### Mapping mode for the project remote controls (USER knobs)
 - While `USER` is held the track select LEDs are off
+- `USER + SCENE 1-5` on a page that does not exist yet (e.g. scene 3 with two pages): a new page of project remote controls is created and the knobs switch to it. One page per press, wherever Bitwig puts it
 - `USER + SELECT 1-8` - mapping mode for the project remote control on that top knob: the knob's LED ring and that select button flash together and the next parameter touched in Bitwig (by mouse, from another controller, or with a device control knob of the APC40) is mapped to it. The ring then shows its value
 - Turning a device control knob of the APC40, or a parameter knob of the Kontrol S Mk3 (device / track / project remotes), counts as touching for Bitwig devices too: while a mapping waits, those knobs touch the remote control they turn (a plug-in reports touches itself, a Bitwig device's remote control set from a controller does not)
 - If that control is mapped already, a new page of project remote controls is created, the knobs switch to it and the control is mapped there (Bitwig does not let a script delete or overwrite a mapping; the old page stays and can be removed in Bitwig)

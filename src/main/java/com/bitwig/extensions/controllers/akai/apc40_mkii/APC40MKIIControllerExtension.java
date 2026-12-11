@@ -354,9 +354,16 @@ class APC40MKIIControllerExtension extends ControllerExtension
          mProjectSelectLayer.bindPressed(mSceneButtons[i], () -> {
             if (I < mProjectRemoteControls.pageCount().get())
                mProjectRemoteControls.selectedPageIndex().set(I);
+            else
+               onMissingProjectRemotePageSelected(I);
             activateTopMode(mTopMode);
          });
       }
+   }
+
+   /** Lets a subclass react to USER + a scene button whose page of project remote controls does not exist. */
+   protected void onMissingProjectRemotePageSelected(final int pageIndex)
+   {
    }
 
    private void createSendSelectLayer()
