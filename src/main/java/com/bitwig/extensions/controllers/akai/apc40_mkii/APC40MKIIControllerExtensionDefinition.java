@@ -6,6 +6,7 @@ import com.bitwig.extension.api.PlatformType;
 import com.bitwig.extension.controller.AutoDetectionMidiPortNamesList;
 import com.bitwig.extension.controller.ControllerExtension;
 import com.bitwig.extension.controller.ControllerExtensionDefinition;
+import com.bitwig.extension.controller.ControllerIcon;
 import com.bitwig.extension.controller.api.ControllerHost;
 
 public class APC40MKIIControllerExtensionDefinition extends ControllerExtensionDefinition
@@ -39,7 +40,13 @@ public class APC40MKIIControllerExtensionDefinition extends ControllerExtensionD
    @Override
    public int getRequiredAPIVersion()
    {
-      return 25;
+      return 26;
+   }
+
+   @Override
+   public ControllerIcon getIcon()
+   {
+      return ControllerIcon.PADS;
    }
 
    @Override

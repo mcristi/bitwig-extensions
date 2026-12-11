@@ -59,6 +59,16 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
       super.init();
 
       mTrackCursor.isPinned().markInterested();
+
+      // TRACK SELECT + NUDGE, see enterTrackFolder / exitTrackFolder
+      for (int i = 0; i < 8; ++i)
+      {
+         final Track track = mTrackBank.getItemAt(i);
+         track.isGroup().markInterested();
+         track.hasDeviceChainChannels().markInterested();
+         track.isDeviceChainExpandedInMixer().markInterested();
+         mTrackSelectButtons[i].isPressed().markInterested();
+      }
       mDeviceCursor.isPlugin().markInterested();
       mArranger.isPlaybackFollowEnabled().markInterested();
       mApplication.panelLayout().markInterested();
@@ -131,11 +141,20 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
       mMainLayer.bindPressed(mSessionButton, () -> { mMasterRecorder.toggle(); });
       mMainLayer.bind(mMasterRecorder.isActive(), mSessionLed);
 
+      // with a TRACK SELECT button held: exit / enter the track folder
       mMainLayer.bindPressed(nudgeMinusButton, () -> {
-         mApplication.undo();
+         final Track heldTrack = getHeldSelectTrack();
+         if (heldTrack != null)
+            exitTrackFolder(heldTrack);
+         else
+            mApplication.undo();
       });
       mMainLayer.bindPressed(nudgePlusButton, () -> {
-         mApplication.redo();
+         final Track heldTrack = getHeldSelectTrack();
+         if (heldTrack != null)
+            enterTrackFolder(heldTrack);
+         else
+            mApplication.redo();
       });
 
       // BUTTON 6
@@ -170,17 +189,48 @@ class MeliAPC40MKIIControllerExtension extends APC40MKIIControllerExtension
       });
    }
 
+   /**
+    * The track of the TRACK SELECT button that is being held (the first one if several are), or null.
+    */
+   private Track getHeldSelectTrack()
+   {
+      for (int i = 0; i < 8; ++i)
+      {
+         if (mTrackSelectButtons[i].isPressed().get())
+            return mTrackBank.getItemAt(i);
+      }
+      return null;
+   }
+
+   /**
+    * TRACK SELECT + NUDGE+: a group is entered. A track whose devices give it channels in the mixer
+    * (the pads of a Drum Machine, the layers of an Instrument / FX Layer) gets them unfolded there
+    * instead: the API (26) can show and fold those channels, it has no way to enter them.
+    */
+   private void enterTrackFolder(final Track track)
+   {
+      if (track.isGroup().get())
+         mApplication.navigateIntoTrackGroup(track);
+      else if (track.hasDeviceChainChannels().get())
+         track.isDeviceChainExpandedInMixer().set(true);
+   }
+
+   /**
+    * TRACK SELECT + NUDGE-: the opposite of {@link #enterTrackFolder(Track)}. Unfolded device chain
+    * channels of the track are folded, anything else leaves the group.
+    */
+   private void exitTrackFolder(final Track track)
+   {
+      if (!track.isGroup().get() && track.hasDeviceChainChannels().get()
+         && track.isDeviceChainExpandedInMixer().get())
+         track.isDeviceChainExpandedInMixer().set(false);
+      else
+         mApplication.navigateToParentTrackGroup();
+   }
+
    private void updateShiftLayer()
    {
       mShiftLayer.bind(mCueLevelKnob, mProject.cueMix());
-
-      mShiftLayer.bindPressed(nudgeMinusButton, () -> {
-         mApplication.navigateToParentTrackGroup();
-      });
-      mShiftLayer.bindPressed(nudgePlusButton, () -> {
-         if (mTrackCursor.isGroup().get())
-            mApplication.navigateIntoTrackGroup(mTrackCursor);
-      });
 
       // button 6
       mShiftLayer.bindPressed(mDeviceLockButton, () -> {

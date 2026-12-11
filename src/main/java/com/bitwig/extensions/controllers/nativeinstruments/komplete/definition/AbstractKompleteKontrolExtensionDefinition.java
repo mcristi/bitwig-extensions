@@ -1,6 +1,7 @@
 package com.bitwig.extensions.controllers.nativeinstruments.komplete.definition;
 
 import com.bitwig.extension.controller.ControllerExtensionDefinition;
+import com.bitwig.extension.controller.ControllerIcon;
 
 public abstract class AbstractKompleteKontrolExtensionDefinition extends ControllerExtensionDefinition {
 
@@ -32,7 +33,12 @@ public abstract class AbstractKompleteKontrolExtensionDefinition extends Control
 
     @Override
     public int getRequiredAPIVersion() {
-        return 25;
+        return 26;
+    }
+
+    @Override
+    public ControllerIcon getIcon() {
+        return ControllerIcon.KEYBOARD;
     }
 
     @Override

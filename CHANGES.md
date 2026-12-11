@@ -9,10 +9,10 @@
 - `SESSION` - toggle master recording
 - `NUDGE-` - undo
 - `NUDGE+` - redo
+- `TRACK SELECT + NUDGE-` - exit track folder (was `SHIFT + NUDGE-`). If the held track has unfolded drum pad / layer channels: fold them in the mixer instead
+- `TRACK SELECT + NUDGE+` - enter the track folder of the held track (was `SHIFT + NUDGE+`). On a track with a Drum Machine (or an Instrument / FX Layer): unfold its pad / layer channels in the mixer (API 26). They are shown in Bitwig only: the API cannot enter them like a group
 
 #### Shift layer
-- `SHIFT + NUDGE-` - exit track folder
-- `SHIFT + NUDGE+` - enter track folder
 - `SHIFT + TEMPO` - 0.01 tempo change
 - `SHIFT + CUE LEVEL` - cue mix volume
 - `SHIFT + SENDS` - select sends tracks only if shift is pressed
@@ -45,6 +45,7 @@ PAN / SEND / USER act only while held (double press no longer latches them).
 
 ## All controllers
 - Every automatic "zoom to fit" of the detail editor uses Bitwig's "Zoom Detail Editor to Fit Selection or All": it fits the selected notes if any are selected, otherwise the whole clip
+- Connected controllers indicator icon (API 26, needs Bitwig Studio 6.2+): keyboard icon for the Komplete Kontrol scripts (the only ones with an actual keyboard), pads icon for the APC40 mkII, the Xone:K3 and the MIDI Captain
 
 ## Komplete Kontrol mk3
 - Recording focus follows the panel layout: LAUNCHER in MIX (and by default at start), ARRANGER in ARRANGE; EDIT keeps the last one
