@@ -1,5 +1,7 @@
 package com.bitwig.extensions.controllers.nativeinstruments.komplete.device;
 
+import java.util.function.IntConsumer;
+
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorRemoteControlsPage;
 import com.bitwig.extension.controller.api.CursorTrack;
@@ -106,9 +108,26 @@ public class DeviceControl implements DeviceMidiListener {
         final RelativeHardwareKnob fourDKnob = controlElements.getFourDKnob();
         browserNavLayer.bindPressed(knobPressed.getHwButton(), browserHandler::confirm);
         browserNavLayer.bindPressed(knobShiftPressed.getHwButton(), browserHandler::cancel);
-        final RelativeHardwarControlBindable binding = midiProcessor.createIncAction(
-            new ConditionalIntDecelerator(browserHandler::incrementSelection, 10, controlElements.getShiftHeld(), 10));
+        // Turning scrolls the presets, SHIFT + turning steps through the folders of the location filter
+        final IntConsumer presetScroll =
+            new ConditionalIntDecelerator(browserHandler::incrementSelection, 10, controlElements.getShiftHeld(), 10);
+        // The 4D encoder can deliver one click more than once, so the folder step is decelerated as the preset
+        // scroll is
+        final IntConsumer locationStep = new ConditionalIntDecelerator(browserHandler::incrementLocation, 10);
+        final RelativeHardwarControlBindable binding = midiProcessor.createIncAction(inc -> {
+            if (controlElements.getShiftHeld().get()) {
+                locationStep.accept(inc);
+            } else {
+                presetScroll.accept(inc);
+            }
+        });
         browserNavLayer.bind(fourDKnob, binding);
+        // The keyboard sends SHIFT + 4D encoder as "selected track volume" / "pan": one folder step per message,
+        // in the direction it turns
+        final RelativeHardwarControlBindable shiftBinding = host.createRelativeHardwareControlAdjustmentTarget(
+            adjustment -> locationStep.accept(adjustment > 0 ? 1 : -1));
+        browserNavLayer.bind(controlElements.getFourDKnobMixer(), shiftBinding);
+        browserNavLayer.bind(controlElements.getFourDKnobPan(), shiftBinding);
         
         controlElements.getLeftNavButton()
             .bind(browserNavLayer, this::handleBrowserLeftNavigation, this::browserNavigationState);

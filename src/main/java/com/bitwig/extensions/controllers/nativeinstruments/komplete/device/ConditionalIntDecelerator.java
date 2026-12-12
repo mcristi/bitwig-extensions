@@ -20,11 +20,16 @@ public class ConditionalIntDecelerator implements IntConsumer {
         this.modifierValue = modifierValue;
     }
     
+    /** Without a modifier: only drops repeats in the same direction that come within minTime. */
+    public ConditionalIntDecelerator(final IntConsumer incrementer, final int minTime) {
+        this(incrementer, minTime, null, 1);
+    }
+    
     @Override
     public void accept(final int value) {
         final long time = System.currentTimeMillis();
         final long diff = time - lastEventTimeMs;
-        if (modifierActive.get()) {
+        if (modifierActive != null && modifierActive.get()) {
             this.incrementer.accept(value * modifierValue);
             lastEventTimeMs = time;
         } else if (lastValue != value || diff >= this.minTime) {
