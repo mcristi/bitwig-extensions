@@ -38,6 +38,8 @@ public class DeviceControl implements DeviceMidiListener {
     private final RemotesControl trackRemotesControl;
     private AbstractParameterControl currentRemotesControl;
     private final BooleanValueObject useRemotes = new BooleanValueObject();
+    private BrowserHandler browserHandler;
+    private String presetName = "";
     private BankControl.Focus deviceFocus = BankControl.Focus.DEVICE;
     
     public DeviceControl(final ControllerHost host, final MidiProcessor midiProcessor, final ViewControl viewControl,
@@ -60,7 +62,7 @@ public class DeviceControl implements DeviceMidiListener {
         
         this.mainBank = new BankControl(cursorDevice, this.midiProcessor, this, controlElements.getShiftHeld());
         this.mainBank.getCurrentFocus().addValueObserver(this::handleFocus);
-        final BrowserHandler browserHandler = new BrowserHandler(host, viewControl.getApplication(), cursorDevice, controlElements.getShiftHeld());
+        browserHandler = new BrowserHandler(host, viewControl.getApplication(), cursorDevice, controlElements.getShiftHeld());
         
         final CursorRemoteControlsPage deviceRemotePages = cursorDevice.createCursorRemoteControlsPage(8);
         deviceRemotesControl = new RemotesControl(deviceRemoteLayer, deviceRemotePages, controlElements, midiProcessor);
@@ -103,6 +105,7 @@ public class DeviceControl implements DeviceMidiListener {
         projectRemotes.pageCount().addValueObserver(this::handleProjectPages);
         
         browserHandler.isOpen().addValueObserver(browserNavLayer::setIsActive);
+        browserHandler.setLocationChangedListener(this::sendPresetName);
         final ModeButton knobPressed = controlElements.getKnobPressed();
         final ModeButton knobShiftPressed = controlElements.getKnobShiftPressed();
         final RelativeHardwareKnob fourDKnob = controlElements.getFourDKnob();
@@ -183,9 +186,17 @@ public class DeviceControl implements DeviceMidiListener {
     }
     
     private void handlePresetName(final String presetName) {
-        if (currentRemotesControl.isActive()) {
-            midiProcessor.sendPresetName(presetName);
+        this.presetName = presetName;
+        sendPresetName();
+    }
+    
+    /** Sends the preset name to the keyboard's screen, after the folder chosen in the browser, if any. */
+    private void sendPresetName() {
+        if (!currentRemotesControl.isActive()) {
+            return;
         }
+        final String folder = browserHandler == null ? "" : browserHandler.getLocationName();
+        midiProcessor.sendPresetName(folder.isEmpty() ? presetName : folder + " / " + presetName);
     }
     
     private void changeMode(final int mode) {

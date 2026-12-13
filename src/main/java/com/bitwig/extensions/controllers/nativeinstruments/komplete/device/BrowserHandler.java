@@ -3,6 +3,7 @@ package com.bitwig.extensions.controllers.nativeinstruments.komplete.device;
 import com.bitwig.extension.controller.api.Action;
 import com.bitwig.extension.controller.api.Application;
 import com.bitwig.extension.controller.api.BooleanValue;
+import com.bitwig.extension.controller.api.BrowserFilterColumn;
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorDevice;
 import com.bitwig.extension.controller.api.InsertionPoint;
@@ -16,6 +17,10 @@ public class BrowserHandler {
     private final InsertionPoint insertionPoint;
     private final BooleanValue shiftHeld;
     private final Application application;
+    private boolean locationFiltering;
+    private String locationSummary = "";
+    private Runnable locationChanged = () -> {
+    };
     private static final String TOGGLE_FAVORITE_ACTION = "toggle_favorite";
     private static final String FOCUS_FILE_LIST_ACTION = "focus_file_list";
     private static final String FOCUS_LOCATION_COLUMN_ACTION = "focus_location_column";
@@ -30,6 +35,25 @@ public class BrowserHandler {
         insertionPoint = device.replaceDeviceInsertionPoint();
         this.shiftHeld = shiftHeld;
         browser.shouldAudition().markInterested();
+        final BrowserFilterColumn locationColumn = browser.locationColumn();
+        locationColumn.isFiltering().addValueObserver(filtering -> {
+            locationFiltering = filtering;
+            locationChanged.run();
+        });
+        locationColumn.filterSummary().addValueObserver(summary -> {
+            locationSummary = summary;
+            locationChanged.run();
+        });
+    }
+    
+    /** Sets what to run when the folder chosen in the location filter changes. */
+    public void setLocationChangedListener(final Runnable listener) {
+        this.locationChanged = listener;
+    }
+    
+    /** The folder chosen in the browser's location filter, empty while the browser is closed or shows all locations. */
+    public String getLocationName() {
+        return browserOpen && locationFiltering ? locationSummary : "";
     }
     
     private void handleDeviceExists(final boolean exists) {
@@ -42,6 +66,7 @@ public class BrowserHandler {
     
     private void handleExists(final boolean exists) {
         this.browserOpen = exists;
+        locationChanged.run();
     }
     
     public void navigateNext() {
