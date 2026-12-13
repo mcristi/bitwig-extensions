@@ -58,6 +58,7 @@ PAN / SEND / USER act only while held (double press no longer latches them).
 - While the browser is open, the 4D encoder keeps its upstream behaviour: press confirms, `SHIFT` + press cancels, turn scrolls the selection
 - While the browser is open, `SHIFT` + 4D encoder turn - step through the folders of the browser's location filter, to narrow the listed presets (upstream: scroll the selection by 10)
 - While the browser is open, 4D up / down - previous / next folder of the location filter, one at a time
+- While the browser is open, the keyboard focus follows what is navigated: the location list for folder steps, the preset list for preset steps
 - While the browser is open, 4D right - add the selected preset to the favorites / remove it from them
 - While the browser is open, 4D left - toggle listing only the favorites
 - 4D encoder turn - scrub the play position in ARRANGE, zoom the detail editor in EDIT, nothing in MIX

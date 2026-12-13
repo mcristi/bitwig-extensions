@@ -4,7 +4,6 @@ import com.bitwig.extension.controller.api.Action;
 import com.bitwig.extension.controller.api.Application;
 import com.bitwig.extension.controller.api.BooleanValue;
 import com.bitwig.extension.controller.api.ControllerHost;
-import com.bitwig.extension.controller.api.CursorBrowserFilterItem;
 import com.bitwig.extension.controller.api.CursorDevice;
 import com.bitwig.extension.controller.api.InsertionPoint;
 import com.bitwig.extension.controller.api.PopupBrowser;
@@ -16,21 +15,21 @@ public class BrowserHandler {
     private boolean deviceExists;
     private final InsertionPoint insertionPoint;
     private final BooleanValue shiftHeld;
-    private final CursorBrowserFilterItem locationCursor;
+    private final Application application;
     private static final String TOGGLE_FAVORITE_ACTION = "toggle_favorite";
     private static final String FOCUS_FILE_LIST_ACTION = "focus_file_list";
+    private static final String FOCUS_LOCATION_COLUMN_ACTION = "focus_location_column";
     private static final String TOGGLE_SHOW_FAVORITES_ACTION = "toggle_show_favorites";
     
-    public BrowserHandler(final ControllerHost host, final CursorDevice device, final BooleanValue shiftHeld) {
+    public BrowserHandler(final ControllerHost host, final Application application, final CursorDevice device,
+        final BooleanValue shiftHeld) {
+        this.application = application;
         this.browser = host.createPopupBrowser();
         this.browser.exists().addValueObserver(this::handleExists);
         device.exists().addValueObserver(this::handleDeviceExists);
         insertionPoint = device.replaceDeviceInsertionPoint();
         this.shiftHeld = shiftHeld;
         browser.shouldAudition().markInterested();
-        locationCursor = (CursorBrowserFilterItem) browser.locationColumn().createCursorItem();
-        locationCursor.exists().markInterested();
-        locationCursor.hasPrevious().markInterested();
     }
     
     private void handleDeviceExists(final boolean exists) {
@@ -54,6 +53,7 @@ public class BrowserHandler {
             insertionPoint.browse();
             //host.scheduleTask(() -> browser.selectNextFile(), 100);
         } else {
+            invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
             browser.selectNextFile();
         }
     }
@@ -63,6 +63,7 @@ public class BrowserHandler {
             insertionPoint.browse();
             //host.scheduleTask(() -> browser.selectPreviousFile(), 100);
         } else {
+            invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
             browser.selectPreviousFile();
         }
     }
@@ -91,18 +92,18 @@ public class BrowserHandler {
      * Adds the preset selected in the browser to the favorites, or removes it from them. The API has no method for
      * it, so this invokes Bitwig's action for it.
      */
-    public void toggleFavorite(final Application application) {
+    public void toggleFavorite() {
         // The favorite action only acts while the preset list has keyboard focus
-        invokeBrowserAction(application, FOCUS_FILE_LIST_ACTION);
-        invokeBrowserAction(application, TOGGLE_FAVORITE_ACTION);
+        invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
+        invokeBrowserAction(TOGGLE_FAVORITE_ACTION);
     }
     
     /** Switches the browser between listing only the favorites and listing everything, by Bitwig's action for it. */
-    public void toggleShowOnlyFavorites(final Application application) {
-        invokeBrowserAction(application, TOGGLE_SHOW_FAVORITES_ACTION);
+    public void toggleShowOnlyFavorites() {
+        invokeBrowserAction(TOGGLE_SHOW_FAVORITES_ACTION);
     }
     
-    private void invokeBrowserAction(final Application application, final String actionId) {
+    private void invokeBrowserAction(final String actionId) {
         if (!browserOpen) {
             return;
         }
@@ -112,19 +113,21 @@ public class BrowserHandler {
         }
     }
     
-    /** Steps through the entries (folders) of the browser's location filter, to narrow the listed presets. */
+    /**
+     * Steps through the folders of the browser's location filter, to narrow the listed presets: focuses the location
+     * list and steps with the arrow keys, which start from the folder the browser shows as selected.
+     */
     public void incrementLocation(final int inc) {
         if (!browserOpen) {
             return;
         }
+        invokeBrowserAction(FOCUS_LOCATION_COLUMN_ACTION);
         final int repeats = Math.abs(inc);
         for (int i = 0; i < repeats; i++) {
             if (inc > 0) {
-                locationCursor.selectNext();
-            } else if (locationCursor.hasPrevious().get()) {
-                // Stepping back from the first location leaves the cursor on no item ("All Locations"),
-                // from where it cannot step forward again, so it stops at the first location
-                locationCursor.selectPrevious();
+                application.arrowKeyDown();
+            } else {
+                application.arrowKeyUp();
             }
         }
     }
@@ -133,6 +136,8 @@ public class BrowserHandler {
         if (!browserOpen) {
             return;
         }
+        // Focus the preset list, so that the browser shows where the selection moves
+        invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
         final int repeats = Math.abs(inc);
         for (int i = 0; i < repeats; i++) {
             if (inc > 0) {

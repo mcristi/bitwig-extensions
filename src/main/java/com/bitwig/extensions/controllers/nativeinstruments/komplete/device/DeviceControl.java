@@ -2,7 +2,6 @@ package com.bitwig.extensions.controllers.nativeinstruments.komplete.device;
 
 import java.util.function.IntConsumer;
 
-import com.bitwig.extension.controller.api.Application;
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorRemoteControlsPage;
 import com.bitwig.extension.controller.api.CursorTrack;
@@ -61,7 +60,7 @@ public class DeviceControl implements DeviceMidiListener {
         
         this.mainBank = new BankControl(cursorDevice, this.midiProcessor, this, controlElements.getShiftHeld());
         this.mainBank.getCurrentFocus().addValueObserver(this::handleFocus);
-        final BrowserHandler browserHandler = new BrowserHandler(host, cursorDevice, controlElements.getShiftHeld());
+        final BrowserHandler browserHandler = new BrowserHandler(host, viewControl.getApplication(), cursorDevice, controlElements.getShiftHeld());
         
         final CursorRemoteControlsPage deviceRemotePages = cursorDevice.createCursorRemoteControlsPage(8);
         deviceRemotesControl = new RemotesControl(deviceRemoteLayer, deviceRemotePages, controlElements, midiProcessor);
@@ -130,13 +129,12 @@ public class DeviceControl implements DeviceMidiListener {
         browserNavLayer.bind(controlElements.getFourDKnobMixer(), shiftBinding);
         browserNavLayer.bind(controlElements.getFourDKnobPan(), shiftBinding);
         
-        final Application application = viewControl.getApplication();
         // 4D left switches between listing only the favorites and listing everything
         controlElements.getLeftNavButton()
-            .bind(browserNavLayer, () -> browserHandler.toggleShowOnlyFavorites(application), () -> true);
+            .bind(browserNavLayer, browserHandler::toggleShowOnlyFavorites, () -> true);
         // 4D right adds the selected preset to the favorites, or removes it from them
         controlElements.getRightNavButton()
-            .bind(browserNavLayer, () -> browserHandler.toggleFavorite(application), () -> true);
+            .bind(browserNavLayer, browserHandler::toggleFavorite, () -> true);
         // 4D up / down step through the folders of the location filter, one at a time
         controlElements.getUpNavButton()
             .bind(browserNavLayer, () -> browserHandler.incrementLocation(-1), () -> true);
