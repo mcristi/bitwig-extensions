@@ -2,6 +2,7 @@ package com.bitwig.extensions.controllers.nativeinstruments.komplete.device;
 
 import java.util.function.IntConsumer;
 
+import com.bitwig.extension.controller.api.Application;
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorRemoteControlsPage;
 import com.bitwig.extension.controller.api.CursorTrack;
@@ -129,30 +130,18 @@ public class DeviceControl implements DeviceMidiListener {
         browserNavLayer.bind(controlElements.getFourDKnobMixer(), shiftBinding);
         browserNavLayer.bind(controlElements.getFourDKnobPan(), shiftBinding);
         
+        final Application application = viewControl.getApplication();
+        // 4D left switches between listing only the favorites and listing everything
         controlElements.getLeftNavButton()
-            .bind(browserNavLayer, this::handleBrowserLeftNavigation, this::browserNavigationState);
+            .bind(browserNavLayer, () -> browserHandler.toggleShowOnlyFavorites(application), () -> true);
+        // 4D right adds the selected preset to the favorites, or removes it from them
         controlElements.getRightNavButton()
-            .bind(browserNavLayer, this::handleBrowserRightNavigation, this::browserNavigationState);
+            .bind(browserNavLayer, () -> browserHandler.toggleFavorite(application), () -> true);
+        // 4D up / down step through the folders of the location filter, one at a time
         controlElements.getUpNavButton()
-            .bind(browserNavLayer, this::handleBrowserUpNavigation, this::browserNavigationState);
+            .bind(browserNavLayer, () -> browserHandler.incrementLocation(-1), () -> true);
         controlElements.getDownNavButton()
-            .bind(browserNavLayer, this::handleBrowserDownNavigation, this::browserNavigationState);
-    }
-    
-    private void handleBrowserLeftNavigation() {
-    }
-    
-    private void handleBrowserRightNavigation() {
-    }
-    
-    private void handleBrowserUpNavigation() {
-    }
-    
-    private void handleBrowserDownNavigation() {
-    }
-    
-    private boolean browserNavigationState() {
-        return false;
+            .bind(browserNavLayer, () -> browserHandler.incrementLocation(1), () -> true);
     }
     
     private void handleTrackPages(final int count) {

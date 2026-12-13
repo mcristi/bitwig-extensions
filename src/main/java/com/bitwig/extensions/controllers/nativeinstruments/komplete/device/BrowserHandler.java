@@ -1,5 +1,7 @@
 package com.bitwig.extensions.controllers.nativeinstruments.komplete.device;
 
+import com.bitwig.extension.controller.api.Action;
+import com.bitwig.extension.controller.api.Application;
 import com.bitwig.extension.controller.api.BooleanValue;
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorBrowserFilterItem;
@@ -15,6 +17,9 @@ public class BrowserHandler {
     private final InsertionPoint insertionPoint;
     private final BooleanValue shiftHeld;
     private final CursorBrowserFilterItem locationCursor;
+    private static final String TOGGLE_FAVORITE_ACTION = "toggle_favorite";
+    private static final String FOCUS_FILE_LIST_ACTION = "focus_file_list";
+    private static final String TOGGLE_SHOW_FAVORITES_ACTION = "toggle_show_favorites";
     
     public BrowserHandler(final ControllerHost host, final CursorDevice device, final BooleanValue shiftHeld) {
         this.browser = host.createPopupBrowser();
@@ -79,6 +84,31 @@ public class BrowserHandler {
     public void cancel() {
         if (browserOpen) {
             browser.cancel();
+        }
+    }
+    
+    /**
+     * Adds the preset selected in the browser to the favorites, or removes it from them. The API has no method for
+     * it, so this invokes Bitwig's action for it.
+     */
+    public void toggleFavorite(final Application application) {
+        // The favorite action only acts while the preset list has keyboard focus
+        invokeBrowserAction(application, FOCUS_FILE_LIST_ACTION);
+        invokeBrowserAction(application, TOGGLE_FAVORITE_ACTION);
+    }
+    
+    /** Switches the browser between listing only the favorites and listing everything, by Bitwig's action for it. */
+    public void toggleShowOnlyFavorites(final Application application) {
+        invokeBrowserAction(application, TOGGLE_SHOW_FAVORITES_ACTION);
+    }
+    
+    private void invokeBrowserAction(final Application application, final String actionId) {
+        if (!browserOpen) {
+            return;
+        }
+        final Action action = application.getAction(actionId);
+        if (action != null) {
+            action.invoke();
         }
     }
     
