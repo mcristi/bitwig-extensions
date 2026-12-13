@@ -18,6 +18,10 @@ public class BrowserHandler {
     private final BooleanValue shiftHeld;
     private final Application application;
     private boolean locationFiltering;
+    // A folder step was sent and its effect on the location filter has not been seen yet
+    private boolean locationStepPending;
+    // The folder changed since the last preset step, so the preset list is new and nothing in it was stepped to yet
+    private boolean presetListIsNew;
     private String locationSummary = "";
     private Runnable locationChanged = () -> {
     };
@@ -42,6 +46,10 @@ public class BrowserHandler {
         });
         locationColumn.filterSummary().addValueObserver(summary -> {
             locationSummary = summary;
+            if (locationStepPending) {
+                locationStepPending = false;
+                presetListIsNew = true;
+            }
             locationChanged.run();
         });
     }
@@ -66,6 +74,8 @@ public class BrowserHandler {
     
     private void handleExists(final boolean exists) {
         this.browserOpen = exists;
+        locationStepPending = false;
+        presetListIsNew = false;
         locationChanged.run();
     }
     
@@ -78,8 +88,7 @@ public class BrowserHandler {
             insertionPoint.browse();
             //host.scheduleTask(() -> browser.selectNextFile(), 100);
         } else {
-            invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
-            browser.selectNextFile();
+            incrementSelection(1);
         }
     }
     
@@ -88,8 +97,7 @@ public class BrowserHandler {
             insertionPoint.browse();
             //host.scheduleTask(() -> browser.selectPreviousFile(), 100);
         } else {
-            invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
-            browser.selectPreviousFile();
+            incrementSelection(-1);
         }
     }
     
@@ -147,6 +155,7 @@ public class BrowserHandler {
             return;
         }
         invokeBrowserAction(FOCUS_LOCATION_COLUMN_ACTION);
+        locationStepPending = true;
         final int repeats = Math.abs(inc);
         for (int i = 0; i < repeats; i++) {
             if (inc > 0) {
@@ -163,7 +172,14 @@ public class BrowserHandler {
         }
         // Focus the preset list, so that the browser shows where the selection moves
         invokeBrowserAction(FOCUS_FILE_LIST_ACTION);
-        final int repeats = Math.abs(inc);
+        int repeats = Math.abs(inc);
+        locationStepPending = false;
+        if (presetListIsNew) {
+            // After a folder change the first step goes to the first preset of the new list; "next" would skip it
+            presetListIsNew = false;
+            browser.selectFirstFile();
+            repeats--;
+        }
         for (int i = 0; i < repeats; i++) {
             if (inc > 0) {
                 browser.selectNextFile();
