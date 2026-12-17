@@ -11,6 +11,14 @@ public class BasicDoubleValue implements SettableDoubleValue {
     private double value;
     private final List<DoubleValueChangedCallback> changeListeners = new ArrayList<>();
     
+    public BasicDoubleValue() {
+    }
+    
+    public BasicDoubleValue(final double value) {
+        this.value = value;
+    }
+    
+    
     @Override
     public double get() {
         return value;
@@ -57,9 +65,14 @@ public class BasicDoubleValue implements SettableDoubleValue {
         }
     }
     
+    public void setForce(final double v) {
+        this.value = v;
+        changeListeners.forEach(callback -> callback.valueChanged(value));
+    }
+    
     @Override
     public void inc(final double v) {
         final double newValue = this.value + v;
-        set(newValue);
+        setForce(newValue);
     }
 }
