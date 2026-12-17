@@ -54,7 +54,7 @@ PAN / SEND / USER act only while held (double press no longer latches them).
 - `SHIFT` + `RECORD` - toggle current track arm (LAUNCHER focus)
 - `AUTO` - restore automation (LAUNCHER focus)
 - 4D encoder press - no longer launches the clip / scene; in EDIT it zooms the detail editor to fit (selection or all), nothing in MIX / ARRANGE
-- `SHIFT` + 4D encoder press - no longer stops the track / all tracks; in EDIT it switches between the Piano Roll and the Drum/Hybrid editor, nothing in MIX / ARRANGE
+- `SHIFT` + 4D encoder press - no longer stops the track / all tracks; in EDIT it shows the next editor mode (Bitwig's "Show next editor mode": Piano Roll, Drum/Hybrid, Automation, ... as available for the clip), nothing in MIX / ARRANGE
 - While the browser is open, the 4D encoder keeps its upstream behaviour: press confirms, `SHIFT` + press cancels, turn scrolls the selection
 - While the browser is open, `SHIFT` + 4D encoder turn - step through the folders of the browser's location filter, to narrow the listed presets (upstream: scroll the selection by 10)
 - While the browser is open, 4D up / down - previous / next folder of the location filter, one at a time

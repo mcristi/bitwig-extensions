@@ -49,7 +49,6 @@ public class KontrolSMk3Extension extends KompleteKontrolExtension {
 
     private String panelLayout = PANEL_LAYOUT_MIX;
     private double laneZoomAccumulator = 0;
-    private boolean drumEditorShown = false;
 
     private boolean footswitch1TipPending = false;
     private boolean footswitch1RingPending = false;
@@ -295,14 +294,12 @@ public class KontrolSMk3Extension extends KompleteKontrolExtension {
             }
         });
 
-        // SHIFT + press no longer stops the track. In the EDIT layout it switches the note editor mode.
-        // The API has no editor-mode setter or getter, so use Bitwig's actions and track the mode here.
-        final Action showPianoRollAction = application.getAction("show_piano_roll_editor_mode");
-        final Action showDrumEditorAction = application.getAction("show_pattern_editor_mode");
+        // SHIFT + press no longer stops the track. In the EDIT layout it shows the next editor mode.
+        // The API cannot report the current mode, so leave the stepping to Bitwig instead of tracking the mode here.
+        final Action nextEditorModeAction = application.getAction("select_next_detail_editor_mode");
         mainLayer.bindPressed(knobShiftPressed.getHwButton(), () -> {
-            if (PANEL_LAYOUT_EDIT.equals(panelLayout) && showPianoRollAction != null && showDrumEditorAction != null) {
-                drumEditorShown = !drumEditorShown;
-                (drumEditorShown ? showDrumEditorAction : showPianoRollAction).invoke();
+            if (PANEL_LAYOUT_EDIT.equals(panelLayout) && nextEditorModeAction != null) {
+                nextEditorModeAction.invoke();
             }
         });
 
