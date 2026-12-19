@@ -64,7 +64,7 @@ PAN / SEND / USER act only while held (double press no longer latches them).
 - While the browser is open, the screen shows the folder chosen in the location filter before the preset name (`folder / preset`)
 - 4D encoder turn - scrub the play position in ARRANGE, zoom the detail editor in EDIT, nothing in MIX
 - `SHIFT` + 4D encoder turn - zoom the arranger in ARRANGE, zoom the key heights of the detail editor in EDIT (to bring more pitches into view), nothing in MIX (the track volume and pan bindings are removed)
-- Keyboard port: notes, pitch bend, aftertouch, mod wheel, expression, sustain and sostenuto pass on all MIDI channels (for split templates); all CCs pass on channel 2
+- Keyboard port: notes, pitch bend, aftertouch, mod wheel, breath (CC 2, the touch strip), expression, sustain and sostenuto pass on all MIDI channels (for split templates); all CCs pass on channel 2
 - `Assign 1` pedal: TIP: record, RING: delete selected clip, TIP & RING: restore automation (not available with NKS Connect)
 
 ## Clip recording (Kontrol `Assign 1` TIP, MIDI Captain `D`)

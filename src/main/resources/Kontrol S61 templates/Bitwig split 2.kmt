@@ -265,7 +265,7 @@
             "assignment": {
                 "cc": {
                     "midi_cc_number": 2,
-                    "midi_channel": 1
+                    "midi_channel": 0
                 }
             },
             "behaviour": {

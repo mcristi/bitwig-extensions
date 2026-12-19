@@ -91,6 +91,7 @@ public class KontrolSMk3Extension extends KompleteKontrolExtension {
                 "D?????",  // Channel aftertouch, all channels
                 "E?????",  // Pitch bend, all channels
                 "B?01??",  // Mod wheel, all channels
+                "B?02??",  // Breath (touch strip), all channels
                 "B?0B??",  // Expression, all channels
                 "B?40??",  // Sustain, all channels
                 "B?42??",  // Sostenuto, all channels
